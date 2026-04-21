@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useCareer } from '../context/CareerContext';
 import { useAuth } from '../context/AuthContext';
 import { saveSimulation } from '../services/dbService';
-import { Bookmark, BookmarkCheck, Calendar, Clock, AlertTriangle, ArrowRight, ShieldAlert } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Calendar, Clock, AlertTriangle, ArrowRight, ShieldAlert, Wrench, DollarSign, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const SimulationResult = () => {
@@ -26,6 +26,10 @@ const SimulationResult = () => {
     timeline = [], 
     dailyRoutine = {}, 
     challenges = [], 
+    realityCheck = null,
+    skillsBreakdown = null,
+    salaryAndGrowth = null,
+    timeInvestment = null,
     whatIfIFail = [] 
   } = currentSimulation;
 
@@ -60,11 +64,16 @@ const SimulationResult = () => {
       >
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex flex-wrap items-center gap-3 mb-2">
               <h1 className="text-3xl md:text-4xl font-bold text-white">{careerName}</h1>
               <span className={`px-3 py-1 text-sm font-bold rounded-full border ${getDifficultyColor(difficultyLevel)}`}>
                 {difficultyLevel}
               </span>
+              {timeInvestment?.totalYears && (
+                <span className="px-3 py-1 text-sm font-bold rounded-full border border-indigo-200 bg-indigo-100 text-indigo-700 flex items-center gap-1 shadow-sm">
+                  <Clock size={14} /> {timeInvestment.totalYears}
+                </span>
+              )}
             </div>
             <p className="text-slate-300 text-lg max-w-3xl">{summary}</p>
           </div>
@@ -87,10 +96,49 @@ const SimulationResult = () => {
       <div className="grid md:grid-cols-3 gap-8">
         {/* Left Column: Timeline */}
         <div className="md:col-span-2 space-y-8">
+          {skillsBreakdown && (
+            <motion.section 
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 }}
+              className="glass-card p-8"
+            >
+              <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                <Wrench className="text-indigo-500" /> Skills & Tools
+              </h2>
+              <div className="grid md:grid-cols-3 gap-6">
+                <div>
+                  <h3 className="font-bold text-slate-700 mb-3 text-sm uppercase tracking-wider">Technical Skills</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {skillsBreakdown.technical?.map((skill, i) => (
+                      <span key={i} className="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-sm">{skill}</span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-700 mb-3 text-sm uppercase tracking-wider">Soft Skills</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {skillsBreakdown.soft?.map((skill, i) => (
+                      <span key={i} className="px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg text-sm">{skill}</span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-700 mb-3 text-sm uppercase tracking-wider">Tools</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {skillsBreakdown.tools?.map((tool, i) => (
+                      <span key={i} className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-sm">{tool}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.section>
+          )}
+
           <motion.section 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.1 }}
+            transition={{ delay: 0.15 }}
             className="glass-card p-8"
           >
             <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
@@ -154,6 +202,37 @@ const SimulationResult = () => {
 
         {/* Right Column: Routine & Challenges */}
         <div className="space-y-8">
+          {salaryAndGrowth && (
+            <motion.section 
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 }}
+              className="glass-card p-6 bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-100"
+            >
+              <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                <DollarSign className="text-emerald-600" /> Salary & Growth
+              </h2>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center p-3 bg-white/60 rounded-lg shadow-sm">
+                  <span className="text-sm font-semibold text-slate-600">Starting</span>
+                  <span className="font-bold text-emerald-700">{salaryAndGrowth.starting}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 bg-white/60 rounded-lg shadow-sm">
+                  <span className="text-sm font-semibold text-slate-600">Mid-Level</span>
+                  <span className="font-bold text-emerald-700">{salaryAndGrowth.midLevel}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 bg-white/60 rounded-lg shadow-sm">
+                  <span className="text-sm font-semibold text-slate-600">Top-Level</span>
+                  <span className="font-bold text-emerald-700">{salaryAndGrowth.topLevel}</span>
+                </div>
+                <div className="pt-2 border-t border-emerald-200/50 mt-2">
+                  <h4 className="text-sm font-bold text-slate-700 mb-1 flex items-center gap-1"><TrendingUp size={16} className="text-emerald-500"/> Growth Path</h4>
+                  <p className="text-sm text-slate-600">{salaryAndGrowth.growthPath}</p>
+                </div>
+              </div>
+            </motion.section>
+          )}
+
           <motion.section 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -161,7 +240,7 @@ const SimulationResult = () => {
             className="glass-card p-6"
           >
             <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <Clock className="text-emerald-500" /> Day in the Life
+              <Clock className="text-indigo-500" /> Day in the Life
             </h2>
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-100">
@@ -188,13 +267,40 @@ const SimulationResult = () => {
             <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
               <AlertTriangle className="text-red-500" /> Brutal Reality
             </h2>
-            <ul className="space-y-3">
-              {challenges.map((challenge, index) => (
-                <li key={index} className="flex gap-3 text-sm text-slate-700">
-                  <span className="text-red-400 font-bold">•</span> {challenge}
-                </li>
-              ))}
-            </ul>
+            {realityCheck ? (
+              <div className="space-y-4">
+                <div className="p-3 bg-red-50 rounded-lg border border-red-100">
+                  <h4 className="text-xs font-bold text-red-800 uppercase mb-1">Competition Level</h4>
+                  <p className="text-sm text-red-900">{realityCheck.competitionLevel}</p>
+                </div>
+                <div className="p-3 bg-red-50 rounded-lg border border-red-100">
+                  <h4 className="text-xs font-bold text-red-800 uppercase mb-1">Failure Rate</h4>
+                  <p className="text-sm text-red-900">{realityCheck.failureRate}</p>
+                </div>
+                <div className="p-3 bg-red-50 rounded-lg border border-red-100">
+                  <h4 className="text-xs font-bold text-red-800 uppercase mb-1">Stress Level</h4>
+                  <p className="text-sm text-red-900">{realityCheck.stressLevel}</p>
+                </div>
+                <div className="pt-2">
+                  <h4 className="text-sm font-bold text-slate-700 mb-2">Common Mistakes</h4>
+                  <ul className="space-y-2">
+                    {realityCheck.commonMistakes?.map((mistake, index) => (
+                      <li key={index} className="flex gap-2 text-sm text-slate-600">
+                        <span className="text-red-400 font-bold">•</span> {mistake}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <ul className="space-y-3">
+                {challenges.map((challenge, index) => (
+                  <li key={index} className="flex gap-3 text-sm text-slate-700">
+                    <span className="text-red-400 font-bold">•</span> {challenge}
+                  </li>
+                ))}
+              </ul>
+            )}
           </motion.section>
         </div>
       </div>
