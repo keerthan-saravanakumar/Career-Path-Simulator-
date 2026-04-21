@@ -1,15 +1,15 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const apiKey = "AIzaSyBwnHcWEZTktuTGDObLoTEZJmPieY-yYY0";
+const apiKey = "AIzaSyCQtBduzLtwiDQduT6D2KEqDlFa0VY58K4";
 const genAI = new GoogleGenerativeAI(apiKey);
 
 async function test() {
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-    const data = await res.json();
-    console.log("Models:", JSON.stringify(data.models?.map(m => m.name), null, 2));
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const result = await model.generateContent("Hello! Say OK if you can hear me.");
+    console.log("Success gemini-2.5-flash:", result.response.text());
   } catch (error) {
-    console.error("Error:", error);
+    console.error("Error with gemini-2.5-flash:", error.message);
   }
 }
 test();
